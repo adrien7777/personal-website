@@ -74,23 +74,11 @@ img { max-width: 100%; display: block; }
 .links a { text-decoration: none; color: var(--muted); }
 .links a:hover { color: var(--accent); }
 
-.skyline { margin-top: 24px; margin-bottom: 0; position: relative; }
+.skyline { margin-top: 24px; margin-bottom: 40px; position: relative; }
 .skyline-canvas { display: block; width: 100%; height: clamp(360px, 62vh, 680px); }
 .skyline figcaption {
   text-align: center; font-size: 11px; color: var(--muted); letter-spacing: 0.04em; padding-top: 8px;
 }
-
-.jump { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 48px 0; }
-.jump-card {
-  display: flex; flex-direction: column; gap: 6px; padding: 20px;
-  border: 1px solid var(--line); background: var(--card); text-decoration: none;
-  transition: border-color 0.2s;
-}
-.jump-card .mono { font-size: 12px; }
-.jump-card strong { font-size: 20px; }
-.jump-card:hover { border-color: var(--accent); color: var(--fg); }
-.jump-card:hover strong { color: var(--accent); }
-@media (max-width: 640px) { .jump { grid-template-columns: 1fr; } }
 
 /* ───────────── inner pages ───────────── */
 .page { padding: 56px 0 72px; }
@@ -151,17 +139,3 @@ a.more:hover { text-decoration: underline; }
 .homes-sep { color: var(--muted); margin-right: 10px; }
 .homes-now { flex-basis: 100%; font-size: 12px; }
 
-.sub-title { font-size: 22px; letter-spacing: -0.01em; margin: 48px 0 16px; }
-.homes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.home-card { border: 1px solid var(--line); background: var(--card); padding: 20px; }
-.home-head { display: flex; align-items: center; gap: 10px; color: var(--accent); }
-.home-head strong { color: var(--fg); font-size: 18px; }
-.home-icons { display: flex; gap: 18px; margin: 18px 0 10px; color: var(--fg); }
-.home-card p { margin: 0; font-size: 14px; }
-@media (max-width: 640px) { .homes-grid { grid-template-columns: 1fr; } }
-
-.footer-icons {
-  width: 100%; display: flex; justify-content: center; flex-wrap: wrap; gap: 18px;
-  color: var(--muted); opacity: 0.7; padding-bottom: 20px; margin-bottom: 4px;
-  border-bottom: 1px dashed var(--line);
-}

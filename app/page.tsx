@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { site, projects } from "@/content/site";
+import { site } from "@/content/site";
 import BinarySkyline from "./components/BinarySkyline";
 import Icon from "./components/Icon";
 
@@ -32,17 +31,6 @@ export default function Home() {
         <BinarySkyline className="skyline-canvas" />
         {site.artCaption && <figcaption>{site.artCaption}</figcaption>}
       </figure>
-
-      <section className="jump">
-        <Link href="/projects" className="jump-card">
-          <span className="mono muted">{projects.length} projects</span>
-          <strong>Projects →</strong>
-        </Link>
-        <Link href="/about" className="jump-card">
-          <span className="mono muted">who I am</span>
-          <strong>About →</strong>
-        </Link>
-      </section>
     </>
   );
 }

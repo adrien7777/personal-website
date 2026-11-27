@@ -9,21 +9,11 @@ export const site = {
   tagline: "Student, builder, tinkerer.",
   location: "Waterloo, ON", // where you are now
 
-  // Your hometowns: shown at the top of the home page, on the About tab
-  // and in the footer. Icon names are listed in app/components/Icon.tsx.
+  // Your hometowns, shown at the top of the home page in this order.
+  // Icon names are listed in app/components/Icon.tsx.
   hometowns: [
-    {
-      place: "Vancouver, BC",
-      badge: "maple",
-      icons: ["mountains", "bridge", "rain"],
-      note: "Mountains, ocean and a lot of rain. Write a line about home here.",
-    },
-    {
-      place: "Hong Kong",
-      badge: "bauhinia",
-      icons: ["junk", "tram", "dimsum"],
-      note: "Harbour lights, ding dings and dim sum. Write a line about home here.",
-    },
+    { place: "Hong Kong", badge: "bauhinia" },
+    { place: "Vancouver, BC", badge: "maple" },
   ] as const,
   // One or two sentences shown under your name on the home page.
   intro:
