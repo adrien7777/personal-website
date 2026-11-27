@@ -3,10 +3,13 @@
    ───────────────────────────────────────────── */
 :root {
   --bg: #000000;
+  /* Background gradient: black at the top fading to --bg-end at the bottom.
+     Try #3a3a3a for a stronger grey, or #d8d8d8 to fade towards white. */
+  --bg-end: #2a2a2a;
   --fg: #ededed;
   --muted: #8a8a8a;
-  --line: #1e1e1e;
-  --card: #0a0a0a;
+  --line: rgba(255, 255, 255, 0.09);
+  --card: rgba(255, 255, 255, 0.03); /* see-through, so the gradient shows */
   --accent: #ff4d6d;   /* neon pink-red, like a Hong Kong sign */
   --max: 880px;        /* page width */
 
@@ -18,7 +21,8 @@
 html { background: var(--bg); }
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 30%, var(--bg-end) 100%);
   color: var(--fg);
   font-family: var(--font-mono), ui-monospace, monospace;
   line-height: 1.65;
