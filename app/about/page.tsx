@@ -7,7 +7,7 @@ export default function AboutPage() {
   return (
     <section className="page has-art">
       <div className="page-art bleed" aria-hidden="true">
-        <BinaryDragon className="page-dragon" flip opacity={0.12} waves={1.6} />
+        <BinaryDragon className="page-dragon" flip opacity={0.12} waves={1.6} head={false} />
       </div>
       <h1 className="page-title">About</h1>
       <div className="prose">

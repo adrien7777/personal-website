@@ -8,6 +8,7 @@
 //  • flip    – face left instead of right
 //  • opacity – how bright the brightest digits are (0–1). Keep it low.
 //  • waves   – how many S-bends the body makes
+//  • head    – set to false to leave the head off; the body then runs off the edge
 //  • wrap    – a CSS selector (e.g. ".tabs"). The dragon coils around
 //              that element instead: parts of its body pass in front
 //              of it and parts go behind it.
@@ -29,8 +30,8 @@ type Seg = { p: Pt; n: Pt; r: number; t: number; front: boolean };
 const evenWidth = (t: number) => (t < 0.06 ? 0.45 + 0.55 * (t / 0.06) : 1);
 
 export default function BinaryDragon({
-  className = "", flip = false, opacity = 0.16, waves = 1.3, wrap, cell = 6,
-}: { className?: string; flip?: boolean; opacity?: number; waves?: number; wrap?: string; cell?: number }) {
+  className = "", flip = false, opacity = 0.16, waves = 1.3, wrap, cell = 6, head = true,
+}: { className?: string; flip?: boolean; opacity?: number; waves?: number; wrap?: string; cell?: number; head?: boolean }) {
   const backRef = useRef<HTMLCanvasElement>(null);
   const frontRef = useRef<HTMLCanvasElement>(null);
 
@@ -100,11 +101,11 @@ export default function BinaryDragon({
         S = Math.min(H, W * 0.5);
         // Leave room on the right (of the visible window) for the head and the pearl.
         const visibleW = Math.min(W, document.documentElement.clientWidth - rect.left);
-        const xStart = W * 0.03, xEnd = Math.max(xStart + W * 0.3, visibleW - S * HEAD * 5.8 - 8);
+        const xStart = W * 0.03, xEnd = head ? Math.max(xStart + W * 0.3, visibleW - S * HEAD * 5.8 - 8) : visibleW + S * 0.3; // no head: run off the right edge
         for (let k = 0; k <= N; k++) {
           const t = k / N;
           const q = Math.min(1, Math.max(0, (t - 0.82) / 0.14));
-          const settle = q * q * (3 - 2 * q);                        // neck levels out so the head faces forward
+          const settle = head ? q * q * (3 - 2 * q) : 0;           // neck levels out so the head faces forward
           const ph = Math.PI * 2 * waves * t + 0.5 + 0.6 * Math.sin(Math.PI * 2 * 1.1 * t); // staggered loops
           const p = {
             x: xStart + (xEnd - xStart) * t,
@@ -171,6 +172,7 @@ export default function BinaryDragon({
         }
       }
 
+      if (head) {
       // ── Head ──
       const end = spine[N], dir = { x: spine[N].p.x - spine[N - 6].p.x, y: spine[N].p.y - spine[N - 6].p.y };
       const dl = Math.hypot(dir.x, dir.y) || 1; dir.x /= dl; dir.y /= dl;
@@ -267,6 +269,8 @@ export default function BinaryDragon({
         curve((q) => [pf + Math.cos(a) * pr * (1 + q * 0.9) - q * q * 0.4, pu + Math.sin(a) * pr * (1 + q * 0.9)], 0.5, 6);
       }
 
+      }
+
       // ── Legs: upper leg, elbow flames, four hooked claws (only on parts in front) ──
       for (const t of [0.28, 0.4, 0.6, 0.7]) {
         const s = spine[Math.round(t * N)];
@@ -328,7 +332,7 @@ export default function BinaryDragon({
     const wrapped = wrap ? document.querySelector(wrap) : null;
     if (wrapped) ro.observe(wrapped);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
-  }, [flip, opacity, waves, wrap, cell]);
+  }, [flip, opacity, waves, wrap, cell, head]);
 
   return (
     <>
