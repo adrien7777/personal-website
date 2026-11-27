@@ -48,8 +48,9 @@ img { max-width: 100%; display: block; }
 }
 .logo { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; text-decoration: none; }
 .tabs {
-  display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px;
-  background: #0b0b0b; /* solid, so the dragon can pass behind it */
+  /* Full width across the top, tabs spread evenly, no border. */
+  width: 100%; display: flex; justify-content: space-around; gap: 4px; padding: 4px;
+  border-radius: 999px; background: #0b0b0b; /* solid, so the dragon can pass behind it */
 }
 .tab {
   font-size: 13px; text-decoration: none; color: var(--muted);
@@ -58,7 +59,6 @@ img { max-width: 100%; display: block; }
 .tab:hover { color: var(--fg); }
 .tab[aria-current="page"] { background: var(--fg); color: var(--bg); }
 @media (max-width: 520px) {
-  .tabs { width: 100%; justify-content: space-between; }
   .tab { padding: 6px 10px; }
 }
 
