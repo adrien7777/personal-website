@@ -70,16 +70,20 @@ export default function BinaryDragon({
         const cy = target.top - rect.top + target.height / 2;
         const th = target.height;
         S = th * 3.8;
-        const x0 = L - th * 2.6, x1 = Math.min(R + th * 0.4, W - S * 0.42); // keep the head on screen
+        // The right edge actually visible in the window (the canvas can extend under the scrollbar).
+        const visibleRight = document.documentElement.clientWidth - rect.left;
+        const headRoom = S * 0.36;                                   // snout + jaw length past the neck
+        const x0 = L - th * 2.6, x1 = Math.min(R - th * 0.2, visibleRight - headRoom - 8);
         const turns = Math.max(1.5, (x1 - x0) / (th * 3.4));
         for (let k = 0; k <= N; k++) {
           const t = k / N;
           const ramp = Math.min(1, t / 0.18);                       // tail starts level
-          const rise = t > 0.88 ? (t - 0.88) / 0.12 : 0;             // head lifts at the end
+          const settle = t > 0.84 ? (t - 0.84) / 0.16 : 0;           // neck levels out so the head faces right
           const ph = Math.PI * 2 * turns * t;
-          const p = { x: x0 + (x1 - x0) * t, y: cy + th * 0.85 * ramp * Math.sin(ph) - rise * th * 0.35 };
+          const wave = th * 0.85 * ramp * Math.sin(ph) * (1 - settle * settle);
+          const p = { x: x0 + (x1 - x0) * t, y: cy + wave + settle * settle * th * 1.3 }; // head comes out below the bar
           const taper = t < 0.25 ? 0.15 + 0.85 * (t / 0.25) : 1;
-          spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * taper, t, front: Math.cos(ph) > 0 || t > 0.88 });
+          spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * taper, t, front: Math.cos(ph) > 0 || t > 0.84 });
         }
       } else {
         S = Math.min(H, W * 0.5);
@@ -132,6 +136,9 @@ export default function BinaryDragon({
           }
           const s = spine[bk];
           const off = (x - s.p.x) * s.n.x + (y - s.p.y) * s.n.y; // + = back, − = belly
+          // Past either end of the spine? Then this cell is not part of the body.
+          const along = (x - s.p.x) * -s.n.y + (y - s.p.y) * s.n.x;
+          if ((bk <= 2 && along < -2) || (bk >= N - 2 && along > 2)) continue;
           const d = Math.abs(off);
           let v = 0;
           if (d <= s.r) {
@@ -158,7 +165,7 @@ export default function BinaryDragon({
       const hl = S * 0.2, hw = S * 0.085;
       for (let a = -hl * 0.2; a <= hl; a += 2) {                // skull + snout, narrowing forward
         const w = hw * (a < hl * 0.45 ? 1 : 1 - (a - hl * 0.45) / (hl * 0.9));
-        for (let b = -w; b <= w; b += 2) put(at(a, b).x, at(a, b).y, Math.abs(b) > w - 4 ? 0.95 : 0.45);
+        for (let b = -w; b <= w; b += 2) put(at(a, b).x, at(a, b).y, Math.abs(b) > w - 4 ? 1 : 0.65);
       }
       line(at(hl * 0.55, -hw * 0.2), at(hl * 1.05, -hw * 1.1), 0.9);  // open lower jaw
       line(at(hl * 0.3, -hw * 0.8), at(hl * 0.55, -hw * 0.2), 0.9);

@@ -148,7 +148,7 @@ a.more:hover { text-decoration: underline; }
 .page-dragon { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* The dragon coiled around the tab bar: back layer, then tabs, then front layer. */
-.header-art { position: absolute; top: 0; bottom: -40px; pointer-events: none; }
+.header-art { position: absolute; top: 0; bottom: -90px; pointer-events: none; }
 .header-dragon { position: absolute; inset: 0; width: 100%; height: 100%; }
 .header-dragon.dragon-back { z-index: 0; }
 .header-dragon.dragon-front { z-index: 3; }
