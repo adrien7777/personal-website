@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import { Source_Code_Pro } from "next/font/google";
 import { site } from "@/content/site";
 import Header from "./components/Header";
 import "./globals.css";
 
-// One font for the whole site. To change it, swap JetBrains_Mono for another
-// font from next/font/google (e.g. Martian_Mono, Geist_Mono).
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "700", "800"], variable: "--font-mono" });
+// One font for the whole site. To change it, swap Source_Code_Pro for another
+// font from next/font/google (e.g. JetBrains_Mono, Geist_Mono, Martian_Mono).
+const mono = Source_Code_Pro({ subsets: ["latin"], weight: ["400", "500", "700", "800"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
   title: { default: site.name, template: `%s · ${site.name}` },
