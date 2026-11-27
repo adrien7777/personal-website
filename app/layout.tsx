@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Source_Code_Pro } from "next/font/google";
 import { site } from "@/content/site";
 import Header from "./components/Header";
+import Icon from "./components/Icon";
 import "./globals.css";
 
 // One font for the whole site. To change it, swap Source_Code_Pro for another
@@ -22,7 +23,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main id="main">{children}</main>
           <footer className="footer">
-            <span>© {new Date().getFullYear()} {site.name}</span>
+            <div className="footer-icons">
+              {site.hometowns.flatMap((h) => [h.badge, ...h.icons]).map((n) => <Icon key={n} name={n} size={20} title />)}
+            </div>
+            <span>
+              © {new Date().getFullYear()} {site.name} · made between{" "}
+              {site.hometowns.map((h) => h.place.split(",")[0]).join(" & ")}
+            </span>
             <span className="footer-links">
               {site.links.map((l) => (
                 <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">

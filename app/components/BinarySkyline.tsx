@@ -206,14 +206,14 @@ export default function BinarySkyline({ className }: { className?: string }) {
         const near = horizon - Math.round(ridge(x, false) * art);
         // Hills are dithered (only some cells drawn) so the towers stand out against them.
         for (let row = far; row < horizon; row++) {
-          if (row === far) set(c, row, 60);
-          else if (hash(c, row * 3) < 0.22) set(c, row, 26);
+          if (row === far) set(c, row, 80);
+          else if (hash(c, row * 3) < 0.22) set(c, row, 52);
         }
         for (let row = near; row < horizon; row++) {
           const n = hash(c * 5, row);
-          if (row === near) set(c, row, 105);              // ridge line
-          else if (n < 0.025) set(c, row, 130);           // homes on the hillside
-          else if (n < 0.4) set(c, row, 34);
+          if (row === near) set(c, row, 125);              // ridge line
+          else if (n < 0.025) set(c, row, 150);           // homes on the hillside
+          else if (n < 0.4) set(c, row, 60);
           else lum[row * cols + c] = 0;                   // gaps let the far ridge show through
         }
       }
@@ -256,7 +256,7 @@ export default function BinarySkyline({ className }: { className?: string }) {
       // A few stars in the empty sky.
       for (let row = 0; row < horizon * 0.6; row++) {
         for (let c = 0; c < cols; c++) {
-          if (!lum[row * cols + c] && hash(c * 3, row * 7) < 0.004) set(c, row, 35 + Math.round(hash(c, row) * 50));
+          if (!lum[row * cols + c] && hash(c * 3, row * 7) < 0.004) set(c, row, 60 + Math.round(hash(c, row) * 60));
         }
       }
     }
@@ -284,9 +284,10 @@ export default function BinarySkyline({ className }: { className?: string }) {
           const sc = c + shift;
           if (sc < 0 || sc >= cols) continue;
           const v = lum[src * cols + sc];
-          if (v < 50) continue;
+          if (v < 75) continue;
           if (hash(c + Math.floor(t * 2), k) < 0.3) continue; // broken up by the waves
-          put((horizon + k) * cols + c, Math.round(v * 0.55 * fade));
+          const rv = Math.round(v * 0.6 * fade);
+          if (rv > 48) put((horizon + k) * cols + c, rv);
         }
       }
 

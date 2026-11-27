@@ -2,14 +2,11 @@
    COLORS — change these to re-theme the whole site.
    ───────────────────────────────────────────── */
 :root {
-  --bg: #000000;
-  /* Background gradient: black at the top fading to --bg-end at the bottom.
-     Try #3a3a3a for a stronger grey, or #d8d8d8 to fade towards white. */
-  --bg-end: #333333;
+  --bg: #262626;   /* dark grey background for the whole site */
   --fg: #ededed;
-  --muted: #a0a0a0;
+  --muted: #a8a8a8;
   --line: rgba(255, 255, 255, 0.09);
-  --card: rgba(255, 255, 255, 0.03); /* see-through, so the gradient shows */
+  --card: rgba(255, 255, 255, 0.04);
   --accent: #ff4d6d;   /* neon pink-red, like a Hong Kong sign */
   --max: 880px;        /* page width */
 
@@ -22,7 +19,7 @@ html { background: var(--bg); }
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-end) 100%);
+  background: var(--bg);
   color: var(--fg);
   font-family: var(--font-mono), ui-monospace, monospace;
   line-height: 1.65;
@@ -146,3 +143,25 @@ a.more:hover { text-decoration: underline; }
 }
 .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
 .footer a { text-decoration: none; }
+
+/* ───────────── hometown icons ───────────── */
+.icon { display: inline-block; vertical-align: -0.2em; flex-shrink: 0; }
+.homes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.homes > span { display: inline-flex; align-items: center; gap: 6px; }
+.homes-sep { color: var(--muted); margin-right: 10px; }
+.homes-now { flex-basis: 100%; font-size: 12px; }
+
+.sub-title { font-size: 22px; letter-spacing: -0.01em; margin: 48px 0 16px; }
+.homes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.home-card { border: 1px solid var(--line); background: var(--card); padding: 20px; }
+.home-head { display: flex; align-items: center; gap: 10px; color: var(--accent); }
+.home-head strong { color: var(--fg); font-size: 18px; }
+.home-icons { display: flex; gap: 18px; margin: 18px 0 10px; color: var(--fg); }
+.home-card p { margin: 0; font-size: 14px; }
+@media (max-width: 640px) { .homes-grid { grid-template-columns: 1fr; } }
+
+.footer-icons {
+  width: 100%; display: flex; justify-content: center; flex-wrap: wrap; gap: 18px;
+  color: var(--muted); opacity: 0.7; padding-bottom: 20px; margin-bottom: 4px;
+  border-bottom: 1px dashed var(--line);
+}
