@@ -18,9 +18,9 @@ export default function Header() {
 
   return (
     <header className="header">
-      {/* A faint shadow of a dragon across the top of every page. */}
+      {/* A faint binary dragon stretched across the tab row on every page. */}
       <div className="header-art bleed" aria-hidden="true">
-        <DragonShadow className="header-shadow" opacity={0.1} />
+        <DragonShadow className="header-shadow" span=".tabs" opacity={0.35} />
       </div>
       <Link href="/" className="logo">{site.name}</Link>
       <nav className="tabs" aria-label="main">
