@@ -1,7 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 //  EDIT THIS FILE to change what your website says.
-//  Everything on the site (name, links, about, experience,
-//  projects) comes from here. You don't need to touch the
+//  Everything on the site (name, links, about, projects) comes from here. You don't need to touch the
 //  page code to update your content.
 // ─────────────────────────────────────────────────────────────
 
@@ -33,22 +32,6 @@ export const site = {
     "Studying something at the University of Waterloo",
     "Interested in robotics, systems and design",
     "Currently learning Next.js by building this site",
-  ],
-
-  // The Experience tab: jobs, clubs, awards. Newest first.
-  experience: [
-    {
-      role: "Software Intern",
-      org: "Some Company",
-      when: "Summer 2026",
-      note: "Worked on the thing that does the stuff.",
-    },
-    {
-      role: "Member",
-      org: "A Design Team",
-      when: "2025 – now",
-      note: "Built firmware for a robot.",
-    },
   ],
 };
 

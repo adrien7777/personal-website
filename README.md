@@ -1,6 +1,6 @@
 # personal site
 
-A small Next.js personal website: black background, an animated Hong Kong skyline drawn in 0s and 1s, and separate tabs for Projects, Experience and About.
+A small Next.js personal website: black background, an animated Hong Kong skyline drawn in 0s and 1s, and separate Projects and About tabs.
 
 ## Run it
 
@@ -13,13 +13,13 @@ npm run dev      # open http://localhost:3000
 
 | I want to change…              | Edit this file                  |
 | ------------------------------ | ------------------------------- |
-| name, links, about, experience | `content/site.ts` (top half)    |
+| name, links, about            | `content/site.ts` (top half)    |
 | projects                       | `content/site.ts` (`projects`)  |
 | colors (site + skyline art)    | `app/globals.css` (top)         |
 | home page layout               | `app/page.tsx`                  |
 | the skyline art                | `app/components/BinarySkyline.tsx` |
 | tabs in the header             | `app/components/Header.tsx`     |
-| Projects / Experience / About tab | `app/projects/page.tsx`, `app/experience/page.tsx`, `app/about/page.tsx` |
+| Projects / About tab          | `app/projects/page.tsx`, `app/about/page.tsx` |
 | a project's own page layout    | `app/projects/[slug]/page.tsx`  |
 
 Images and files (e.g. `resume.pdf`, `projects/robot.jpg`) go in `public/`.

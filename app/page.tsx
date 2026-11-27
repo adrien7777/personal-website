@@ -29,10 +29,6 @@ export default function Home() {
           <span className="mono muted">{projects.length} projects</span>
           <strong>Projects →</strong>
         </Link>
-        <Link href="/experience" className="jump-card">
-          <span className="mono muted">{site.experience.length} roles</span>
-          <strong>Experience →</strong>
-        </Link>
         <Link href="/about" className="jump-card">
           <span className="mono muted">who I am</span>
           <strong>About →</strong>
