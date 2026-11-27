@@ -6,17 +6,10 @@
 
 export const site = {
   name: "Your Name",
-  // Your Chinese name, shown faintly and vertically behind the top of the home page.
+  // Your Chinese name, shown faintly behind your name on the home page, like a shadow.
   chineseName: "龍浩一",
   tagline: "Student, builder, tinkerer.",
-  location: "Waterloo, ON", // where you are now
-
-  // Your hometowns, shown at the top of the home page in this order.
-  // Icon names are listed in app/components/Icon.tsx.
-  hometowns: [
-    { place: "Hong Kong", badge: "bauhinia" },
-    { place: "Vancouver, BC", badge: "maple" },
-  ] as const,
+  location: "Waterloo, Ontario", // shown above your name on the home page
   // One or two sentences shown under your name on the home page.
   intro:
     "I build things for the web and for the real world. Currently studying at the University of Waterloo.",

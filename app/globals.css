@@ -135,10 +135,6 @@ a.more:hover { text-decoration: underline; }
 
 /* ───────────── hometown icons ───────────── */
 .icon { display: inline-block; vertical-align: -0.2em; flex-shrink: 0; }
-.homes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.homes > span { display: inline-flex; align-items: center; gap: 6px; }
-.homes-sep { color: var(--muted); margin-right: 10px; }
-.homes-now { flex-basis: 100%; font-size: 12px; }
 
 
 /* ───────────── faint background art: dragons + Chinese name ───────────── */
