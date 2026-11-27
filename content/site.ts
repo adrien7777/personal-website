@@ -7,13 +7,12 @@
 export const site = {
   name: "Your Name",
   tagline: "Student, builder, tinkerer.",
-  location: "Waterloo, ON", // where you are now
 
-  // Your hometowns, shown at the top of the home page in this order.
-  // Icon names are listed in app/components/Icon.tsx.
-  hometowns: [
-    { place: "Hong Kong", badge: "bauhinia" },
-    { place: "Vancouver, BC", badge: "maple" },
+  // The flipping letters under your name on the home page: [label, text].
+  // Add or remove rows freely; short text works best.
+  board: [
+    ["FROM", "Hong Kong · Vancouver"],
+    ["NOW", "Waterloo, ON"],
   ] as const,
   // One or two sentences shown under your name on the home page.
   intro:
