@@ -132,16 +132,10 @@ a.more:hover { text-decoration: underline; }
 .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
 .footer a { text-decoration: none; }
 
+/* ───────────── hometown icons ───────────── */
+.icon { display: inline-block; vertical-align: -0.2em; flex-shrink: 0; }
+.homes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.homes > span { display: inline-flex; align-items: center; gap: 6px; }
+.homes-sep { color: var(--muted); margin-right: 10px; }
+.homes-now { flex-basis: 100%; font-size: 12px; }
 
-
-/* ───────────── flipping letters (home page) ───────────── */
-.flipboard { margin: 22px 0 0; display: grid; gap: 8px; }
-.flip-row { display: flex; align-items: center; gap: 14px; }
-.flip-label { width: 46px; flex-shrink: 0; font-size: 11px; letter-spacing: 0.1em; color: var(--accent); }
-.flip-cells { margin: 0; display: flex; flex-wrap: wrap; gap: 2px; }
-.flap {
-  display: inline-block; width: clamp(11px, 3vw, 17px); height: 26px; line-height: 26px;
-  text-align: center; font-weight: 700; font-size: 14px; color: #f2f2f2;
-  background: #1a1a1a; border-radius: 2px;
-  box-shadow: inset 0 -13px 0 rgba(0, 0, 0, 0.28); /* the split across the middle */
-}
