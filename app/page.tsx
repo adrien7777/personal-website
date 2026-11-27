@@ -1,17 +1,11 @@
 import { site } from "@/content/site";
 import BinarySkyline from "./components/BinarySkyline";
 import Icon from "./components/Icon";
-import BinaryDragon from "./components/BinaryDragon";
 
 export default function Home() {
   return (
     <>
       <section className="hero">
-        {/* Faint background layer: a binary dragon and your Chinese name. */}
-        <div className="hero-art bleed" aria-hidden="true">
-          <BinaryDragon className="hero-dragon" opacity={0.12} />
-          <span className="zh-name">{site.chineseName}</span>
-        </div>
         <p className="eyebrow homes">
           {site.hometowns.map((h, i) => (
             <span key={h.place}>
@@ -21,7 +15,11 @@ export default function Home() {
           ))}
           <span className="muted homes-now">Now in {site.location}</span>
         </p>
-        <h1 className="hero-title">{site.name}</h1>
+        <h1 className="hero-title name-wrap">
+          {/* Your Chinese name, faint, sitting behind your name like a shadow. */}
+          <span className="zh-shadow" aria-hidden="true">{site.chineseName}</span>
+          <span className="name-text">{site.name}</span>
+        </h1>
         <p className="hero-tag">{site.tagline}</p>
         <p className="hero-intro">{site.intro}</p>
         <div className="links">

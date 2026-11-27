@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
+import BinaryDragon from "./BinaryDragon";
 
 // The tabs across the top. Add a tab here after creating its folder in /app.
 const TABS = [
@@ -17,6 +18,10 @@ export default function Header() {
 
   return (
     <header className="header">
+      {/* A faint binary dragon coiled around the tab bar. */}
+      <div className="header-art bleed" aria-hidden="true">
+        <BinaryDragon className="header-dragon" wrap=".tabs" opacity={0.2} />
+      </div>
       <Link href="/" className="logo">{site.name}</Link>
       <nav className="tabs" aria-label="main">
         {TABS.map((t) => (

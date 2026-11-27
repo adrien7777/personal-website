@@ -8,6 +8,12 @@
 //  • flip    – face left instead of right
 //  • opacity – how bright the brightest digits are (0–1). Keep it low.
 //  • waves   – how many S-bends the body makes
+//  • wrap    – a CSS selector (e.g. ".tabs"). The dragon coils around
+//              that element instead: parts of its body pass in front
+//              of it and parts go behind it.
+//
+//  It draws two layers: ".dragon-back" (behind) and ".dragon-front".
+//  Give the wrapped element a z-index between the two.
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef } from "react";
@@ -16,42 +22,88 @@ const CELL = { w: 6, h: 9, font: 8 };
 const LEVELS = 8;
 
 type Pt = { x: number; y: number };
+type Seg = { p: Pt; n: Pt; r: number; t: number; front: boolean };
 
 export default function BinaryDragon({
-  className, flip = false, opacity = 0.16, waves = 1.3,
-}: { className?: string; flip?: boolean; opacity?: number; waves?: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+  className = "", flip = false, opacity = 0.16, waves = 1.3, wrap,
+}: { className?: string; flip?: boolean; opacity?: number; waves?: number; wrap?: string }) {
+  const backRef = useRef<HTMLCanvasElement>(null);
+  const frontRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    const back = backRef.current, front = frontRef.current;
+    const bctx = back?.getContext("2d"), fctx = front?.getContext("2d");
+    if (!back || !front || !bctx || !fctx) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let W = 0, H = 0, cols = 0, rows = 0;
     let val = new Float32Array(0);   // brightness 0–1 for each cell
+    let layer = new Uint8Array(0);   // 1 = in front of the wrapped element, 0 = behind it
     let bits = new Uint8Array(0);
     let raf = 0, last = 0;
 
     function build() {
       const dpr = window.devicePixelRatio || 1;
-      const rect = canvas!.getBoundingClientRect();
+      const rect = front!.getBoundingClientRect();
       W = rect.width; H = rect.height;
-      canvas!.width = Math.round(W * dpr); canvas!.height = Math.round(H * dpr);
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx!.font = `${CELL.font}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx!.textBaseline = "top";
+      for (const [cv, ctx] of [[back!, bctx!], [front!, fctx!]] as const) {
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.font = `${CELL.font}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.textBaseline = "top";
+      }
       cols = Math.ceil(W / CELL.w); rows = Math.ceil(H / CELL.h);
       val = new Float32Array(cols * rows);
+      layer = new Uint8Array(cols * rows);
       bits = new Uint8Array(cols * rows).map(() => (Math.random() < 0.5 ? 0 : 1));
 
-      const S = Math.min(H, W * 0.5);              // overall size of the dragon
+      // ── Spine: tail first, head last ──
+      const N = 420;
+      const spine: Seg[] = [];
+      let S: number; // overall size of the dragon
+
+      const target = wrap ? document.querySelector(wrap)?.getBoundingClientRect() : undefined;
+      if (target && target.width > 0) {
+        // Coil around the target: a wave along it, crossing in front, then behind.
+        const L = target.left - rect.left, R = target.right - rect.left;
+        const cy = target.top - rect.top + target.height / 2;
+        const th = target.height;
+        S = th * 3.2;
+        const x0 = L - th * 2.6, x1 = R + th * 0.4;
+        const turns = Math.max(1.5, (x1 - x0) / (th * 3.4));
+        for (let k = 0; k <= N; k++) {
+          const t = k / N;
+          const ramp = Math.min(1, t / 0.18);                       // tail starts level
+          const rise = t > 0.88 ? (t - 0.88) / 0.12 : 0;             // head lifts at the end
+          const ph = Math.PI * 2 * turns * t;
+          const p = { x: x0 + (x1 - x0) * t, y: cy + th * 0.8 * ramp * Math.sin(ph) - rise * th * 0.35 };
+          const taper = t < 0.25 ? 0.15 + 0.85 * (t / 0.25) : 1;
+          spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * taper, t, front: Math.cos(ph) > 0 || t > 0.88 });
+        }
+      } else {
+        S = Math.min(H, W * 0.5);
+        for (let k = 0; k <= N; k++) {
+          const t = k / N;
+          const p = {
+            x: W * (0.03 + 0.8 * t),
+            y: H * (0.5 + 0.3 * Math.sin(Math.PI * 2 * waves * t + 0.5) * (0.55 + 0.45 * t)),
+          };
+          const taper = t < 0.3 ? 0.12 + 0.88 * (t / 0.3) : t > 0.9 ? 0.85 : 1;
+          spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * taper, t, front: true });
+        }
+      }
+      for (let k = 0; k <= N; k++) {
+        const a = spine[Math.max(0, k - 1)].p, b = spine[Math.min(N, k + 1)].p;
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        spine[k].n = { x: (b.y - a.y) / len, y: -(b.x - a.x) / len }; // points to the dragon's back
+      }
+
       const fx = (x: number) => (flip ? W - x : x);
-      const put = (x: number, y: number, v: number) => {
+      const put = (x: number, y: number, v: number, isFront = true) => {
         const c = Math.floor(fx(x) / CELL.w), r = Math.floor(y / CELL.h);
         if (c < 0 || r < 0 || c >= cols || r >= rows) return;
         const i = r * cols + c;
-        if (v > val[i]) val[i] = v;
+        if (v > val[i]) { val[i] = v; layer[i] = isFront ? 1 : 0; }
       };
       const line = (a: Pt, b: Pt, v: number, thick = 0) => {
         const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3);
@@ -61,24 +113,6 @@ export default function BinaryDragon({
           if (thick) { put(x, y - CELL.h * 0.6, v * 0.8); put(x, y + CELL.h * 0.6, v * 0.8); }
         }
       };
-
-      // ── Spine: tail on the left, head on the right, snaking up and down ──
-      const N = 420;
-      const spine: { p: Pt; n: Pt; r: number; t: number }[] = [];
-      for (let k = 0; k <= N; k++) {
-        const t = k / N;
-        const p = {
-          x: W * (0.03 + 0.8 * t),
-          y: H * (0.5 + 0.3 * Math.sin(Math.PI * 2 * waves * t + 0.5) * (0.55 + 0.45 * t)),
-        };
-        const taper = t < 0.3 ? 0.12 + 0.88 * (t / 0.3) : t > 0.9 ? 0.85 : 1;
-        spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * taper, t });
-      }
-      for (let k = 0; k <= N; k++) {
-        const a = spine[Math.max(0, k - 1)].p, b = spine[Math.min(N, k + 1)].p;
-        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-        spine[k].n = { x: (b.y - a.y) / len, y: -(b.x - a.x) / len }; // points to the dragon's back
-      }
 
       // ── Body with scales, an outline, and spikes along the back ──
       for (let r = 0; r < rows; r++) {
@@ -103,7 +137,7 @@ export default function BinaryDragon({
             const spike = s.r * 0.75 * (1 - Math.abs(phase - 0.5) * 2);
             if (off - s.r < spike) v = 0.6;
           }
-          if (v) val[r * cols + c] = v;
+          if (v) { val[r * cols + c] = v; layer[r * cols + c] = s.front ? 1 : 0; }
         }
       }
 
@@ -147,9 +181,10 @@ export default function BinaryDragon({
         line(b, { x: b.x - dir.x * hw * 1.4 + up.x * hw * (1.2 - k * 0.15), y: b.y - dir.y * hw * 1.4 + up.y * hw * (1.2 - k * 0.15) }, 0.55);
       }
 
-      // ── Four legs with three-toed claws ──
+      // ── Legs with three-toed claws (on the parts of the body in front) ──
       for (const t of [0.38, 0.47, 0.72, 0.8]) {
         const s = spine[Math.round(t * N)];
+        if (!s.front) continue;
         const hip = { x: s.p.x - s.n.x * s.r * 0.8, y: s.p.y - s.n.y * s.r * 0.8 };
         const knee = { x: hip.x - s.n.x * S * 0.1 + S * 0.04, y: hip.y - s.n.y * S * 0.1 };
         const foot = { x: knee.x + S * 0.05, y: knee.y + S * 0.02 };
@@ -165,13 +200,14 @@ export default function BinaryDragon({
     }
 
     function draw() {
-      ctx!.clearRect(0, 0, W, H);
+      bctx!.clearRect(0, 0, W, H); fctx!.clearRect(0, 0, W, H);
       for (let n = 0; n < val.length * 0.01; n++) bits[(Math.random() * bits.length) | 0] ^= 1;
       for (let L = 1; L <= LEVELS; L++) {
-        ctx!.fillStyle = `rgba(255,255,255,${(opacity * L / LEVELS).toFixed(3)})`;
+        const style = `rgba(255,255,255,${(opacity * L / LEVELS).toFixed(3)})`;
+        bctx!.fillStyle = style; fctx!.fillStyle = style;
         for (let i = 0; i < val.length; i++) {
           if (!val[i] || Math.ceil(val[i] * LEVELS) !== L) continue;
-          ctx!.fillText(bits[i] ? "1" : "0", (i % cols) * CELL.w, ((i / cols) | 0) * CELL.h);
+          (layer[i] ? fctx! : bctx!).fillText(bits[i] ? "1" : "0", (i % cols) * CELL.w, ((i / cols) | 0) * CELL.h);
         }
       }
     }
@@ -186,9 +222,16 @@ export default function BinaryDragon({
     build(); draw();
     if (!reduceMotion) raf = requestAnimationFrame(loop);
     const ro = new ResizeObserver(() => { build(); draw(); });
-    ro.observe(canvas);
+    ro.observe(front);
+    const wrapped = wrap ? document.querySelector(wrap) : null;
+    if (wrapped) ro.observe(wrapped);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
-  }, [flip, opacity, waves]);
+  }, [flip, opacity, waves, wrap]);
 
-  return <canvas ref={ref} className={className} aria-hidden="true" />;
+  return (
+    <>
+      <canvas ref={backRef} className={`${className} dragon-back`} aria-hidden="true" />
+      <canvas ref={frontRef} className={`${className} dragon-front`} aria-hidden="true" />
+    </>
+  );
 }
