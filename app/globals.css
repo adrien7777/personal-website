@@ -158,8 +158,8 @@ a.more:hover { text-decoration: underline; }
 .name-wrap { position: relative; display: inline-block; }
 .name-text { position: relative; z-index: 1; }
 .zh-shadow {
-  position: absolute; left: 0.18em; top: 50%; transform: translateY(-42%); z-index: 0;
+  position: absolute; left: 0.12em; top: 50%; transform: translateY(-40%); z-index: 0;
   font-family: var(--font-zh), "Noto Serif TC", "PMingLiU", serif; font-weight: 900;
-  font-size: 1.35em; letter-spacing: 0.12em; line-height: 1; white-space: nowrap;
+  font-size: 1.75em; letter-spacing: 0.24em; line-height: 1; white-space: nowrap;
   color: rgba(255, 255, 255, 0.09); pointer-events: none;
 }

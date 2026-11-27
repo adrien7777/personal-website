@@ -18,15 +18,14 @@
 
 import { useEffect, useRef } from "react";
 
-const CELL = { w: 6, h: 9, font: 8 };
 const LEVELS = 8;
 
 type Pt = { x: number; y: number };
 type Seg = { p: Pt; n: Pt; r: number; t: number; front: boolean };
 
 export default function BinaryDragon({
-  className = "", flip = false, opacity = 0.16, waves = 1.3, wrap,
-}: { className?: string; flip?: boolean; opacity?: number; waves?: number; wrap?: string }) {
+  className = "", flip = false, opacity = 0.16, waves = 1.3, wrap, cell = 6,
+}: { className?: string; flip?: boolean; opacity?: number; waves?: number; wrap?: string; cell?: number }) {
   const backRef = useRef<HTMLCanvasElement>(null);
   const frontRef = useRef<HTMLCanvasElement>(null);
 
@@ -35,6 +34,8 @@ export default function BinaryDragon({
     const bctx = back?.getContext("2d"), fctx = front?.getContext("2d");
     if (!back || !front || !bctx || !fctx) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Size of each digit. Smaller cells = finer detail.
+    const CELL = { w: cell, h: Math.round(cell * 1.5), font: Math.max(5, Math.round(cell * 1.35)) };
 
     let W = 0, H = 0, cols = 0, rows = 0;
     let val = new Float32Array(0);   // brightness 0–1 for each cell
@@ -68,15 +69,15 @@ export default function BinaryDragon({
         const L = target.left - rect.left, R = target.right - rect.left;
         const cy = target.top - rect.top + target.height / 2;
         const th = target.height;
-        S = th * 3.2;
-        const x0 = L - th * 2.6, x1 = R + th * 0.4;
+        S = th * 3.8;
+        const x0 = L - th * 2.6, x1 = Math.min(R + th * 0.4, W - S * 0.42); // keep the head on screen
         const turns = Math.max(1.5, (x1 - x0) / (th * 3.4));
         for (let k = 0; k <= N; k++) {
           const t = k / N;
           const ramp = Math.min(1, t / 0.18);                       // tail starts level
           const rise = t > 0.88 ? (t - 0.88) / 0.12 : 0;             // head lifts at the end
           const ph = Math.PI * 2 * turns * t;
-          const p = { x: x0 + (x1 - x0) * t, y: cy + th * 0.8 * ramp * Math.sin(ph) - rise * th * 0.35 };
+          const p = { x: x0 + (x1 - x0) * t, y: cy + th * 0.85 * ramp * Math.sin(ph) - rise * th * 0.35 };
           const taper = t < 0.25 ? 0.15 + 0.85 * (t / 0.25) : 1;
           spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * taper, t, front: Math.cos(ph) > 0 || t > 0.88 });
         }
@@ -97,6 +98,11 @@ export default function BinaryDragon({
         const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
         spine[k].n = { x: (b.y - a.y) / len, y: -(b.x - a.x) / len }; // points to the dragon's back
       }
+
+      // Total body length, so scales stay the same size however long the dragon is.
+      let bodyLen = 0;
+      for (let k = 1; k <= N; k++) bodyLen += Math.hypot(spine[k].p.x - spine[k - 1].p.x, spine[k].p.y - spine[k - 1].p.y);
+      const scaleCount = Math.max(30, bodyLen / (S * 0.045));
 
       const fx = (x: number) => (flip ? W - x : x);
       const put = (x: number, y: number, v: number, isFront = true) => {
@@ -129,15 +135,16 @@ export default function BinaryDragon({
           const d = Math.abs(off);
           let v = 0;
           if (d <= s.r) {
-            const u = s.t * 70 + 0.5 * Math.cos((off / s.r) * Math.PI);   // overlapping scale arcs
-            const scale = u - Math.floor(u) < 0.18 ? 0.75 : 0.35;
-            v = d > s.r * 0.78 ? 0.95 : off < -s.r * 0.35 ? 0.55 : scale;  // outline / belly / scales
+            const u = s.t * scaleCount + 0.5 * Math.cos((off / s.r) * Math.PI); // overlapping scale arcs
+            const scale = u - Math.floor(u) < 0.2 ? 0.8 : 0.32;
+            const plate = (s.t * scaleCount * 0.6) % 1 < 0.22 ? 0.85 : 0.5;    // belly plates
+            v = d > s.r * 0.8 ? 1 : off < -s.r * 0.3 ? plate : scale;           // outline / belly / scales
           } else if (off > 0 && s.t > 0.12 && s.t < 0.93) {
             const phase = (s.t * 38) % 1;                                  // dorsal spikes
             const spike = s.r * 0.75 * (1 - Math.abs(phase - 0.5) * 2);
             if (off - s.r < spike) v = 0.6;
           }
-          if (v) { val[r * cols + c] = v; layer[r * cols + c] = s.front ? 1 : 0; }
+          if (v) { val[r * cols + c] = s.front ? v : v * 0.6; layer[r * cols + c] = s.front ? 1 : 0; } // parts behind are dimmer
         }
       }
 
@@ -226,7 +233,7 @@ export default function BinaryDragon({
     const wrapped = wrap ? document.querySelector(wrap) : null;
     if (wrapped) ro.observe(wrapped);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
-  }, [flip, opacity, waves, wrap]);
+  }, [flip, opacity, waves, wrap, cell]);
 
   return (
     <>

@@ -20,7 +20,7 @@ export default function Header() {
     <header className="header">
       {/* A faint binary dragon coiled around the tab bar. */}
       <div className="header-art bleed" aria-hidden="true">
-        <BinaryDragon className="header-dragon" wrap=".tabs" opacity={0.2} />
+        <BinaryDragon className="header-dragon" wrap=".tabs" opacity={0.45} cell={4} />
       </div>
       <Link href="/" className="logo">{site.name}</Link>
       <nav className="tabs" aria-label="main">
