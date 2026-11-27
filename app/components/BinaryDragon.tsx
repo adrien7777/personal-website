@@ -25,6 +25,9 @@ const HEAD = 0.11;
 type Pt = { x: number; y: number };
 type Seg = { p: Pt; n: Pt; r: number; t: number; front: boolean };
 
+// Body width along its length: the same all the way, with just a short taper at the tail tip.
+const evenWidth = (t: number) => (t < 0.06 ? 0.45 + 0.55 * (t / 0.06) : 1);
+
 export default function BinaryDragon({
   className = "", flip = false, opacity = 0.16, waves = 1.3, wrap, cell = 6,
 }: { className?: string; flip?: boolean; opacity?: number; waves?: number; wrap?: string; cell?: number }) {
@@ -35,6 +38,9 @@ export default function BinaryDragon({
     const back = backRef.current, front = frontRef.current;
     const bctx = back?.getContext("2d"), fctx = front?.getContext("2d");
     if (!back || !front || !bctx || !fctx) return;
+    // Colour of the digits: the --dragon colour in app/globals.css (white if it's not set).
+    const hex = getComputedStyle(document.documentElement).getPropertyValue("--dragon").trim() || "#ffffff";
+    const rgb = hex.length === 7 ? [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",") : "255,255,255";
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Size of each digit. Smaller cells = finer detail.
     const CELL = { w: cell, h: Math.round(cell * 1.5), font: Math.max(5, Math.round(cell * 1.35)) };
@@ -88,9 +94,7 @@ export default function BinaryDragon({
           const amp = th * (0.62 + 0.35 * (0.5 + 0.5 * Math.sin(Math.PI * 2 * 0.85 * t + 2.1)));
           const wave = amp * ramp * Math.sin(ph) * (1 - settle);
           const p = { x: x0 + (x1 - x0) * t, y: cy + wave + settle * th * 1.35 };
-          const taper = t < 0.25 ? 0.15 + 0.85 * (t / 0.25) : 1;
-          const swell = 1 + 0.12 * Math.sin(Math.PI * 2 * 2.3 * t);   // body thickens and thins a little
-          spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * taper * swell, t, front: Math.cos(ph) > 0 || t > 0.78 });
+          spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * evenWidth(t), t, front: Math.cos(ph) > 0 || t > 0.78 });
         }
       } else {
         S = Math.min(H, W * 0.5);
@@ -106,8 +110,7 @@ export default function BinaryDragon({
             x: xStart + (xEnd - xStart) * t,
             y: H * (0.5 + 0.3 * Math.sin(ph) * (0.55 + 0.45 * t) * (1 - settle)),
           };
-          const taper = t < 0.3 ? 0.12 + 0.88 * (t / 0.3) : t > 0.9 ? 0.85 : 1;
-          spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * taper, t, front: true });
+          spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * evenWidth(t), t, front: true });
         }
       }
       for (let k = 0; k <= N; k++) {
@@ -300,7 +303,7 @@ export default function BinaryDragon({
       bctx!.clearRect(0, 0, W, H); fctx!.clearRect(0, 0, W, H);
       for (let n = 0; n < val.length * 0.01; n++) bits[(Math.random() * bits.length) | 0] ^= 1;
       for (let L = 1; L <= LEVELS; L++) {
-        const style = `rgba(255,255,255,${(opacity * L / LEVELS).toFixed(3)})`;
+        const style = `rgba(${rgb},${(opacity * L / LEVELS).toFixed(3)})`;
         bctx!.fillStyle = style; fctx!.fillStyle = style;
         for (let i = 0; i < val.length; i++) {
           if (!val[i] || Math.ceil(val[i] * LEVELS) !== L) continue;
