@@ -1,25 +1,28 @@
 import Link from "next/link";
 import type { Project } from "@/content/site";
 
-export default function ProjectCard({ p, i, total }: { p: Project; i: number; total: number }) {
+// Project numbers are shown in binary: 0001, 0010, 0011…
+const bin = (n: number) => n.toString(2).padStart(4, "0");
+
+export default function ProjectCard({ p, i }: { p: Project; i: number }) {
   return (
-    <article className="card">
-      <Link href={`/projects/${p.slug}`} className="card-media" aria-label={p.title}>
-        {p.image ? <img src={p.image} alt="" /> : <div className="placeholder">{p.title.charAt(0)}</div>}
-      </Link>
+    <Link href={`/projects/${p.slug}`} className="card">
+      <div className="card-media">
+        {p.image ? <img src={p.image} alt="" /> : <div className="placeholder">{bin(i + 1)}</div>}
+      </div>
       <div className="card-body">
         <div className="meta">
-          <span>{String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
+          <span>{bin(i + 1)}</span>
           <span>{p.year}</span>
         </div>
-        <h3 className="card-title">{p.title}.</h3>
+        <h2 className="card-title">{p.title}</h2>
         <p className="muted">{p.summary}</p>
         <ul className="bullets">
           {p.highlights.map((h) => <li key={h}>{h}</li>)}
         </ul>
         <div className="tags">{p.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>
-        <Link href={`/projects/${p.slug}`} className="more">read the full project →</Link>
+        <span className="more">Read more →</span>
       </div>
-    </article>
+    </Link>
   );
 }

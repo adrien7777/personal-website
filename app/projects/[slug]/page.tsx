@@ -19,15 +19,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   if (!p) notFound();
 
   return (
-    <article className="project">
-      <Link href="/#projects" className="more">← all projects</Link>
+    <article className="page project">
+      <Link href="/projects" className="more">← All projects</Link>
       <p className="eyebrow">{p.year} · {p.tags.join(" · ")}</p>
-      <h1 className="hero-title">{p.title}.</h1>
+      <h1 className="page-title">{p.title}</h1>
       <p className="hero-intro">{p.summary}</p>
       {p.image && <img className="project-img" src={p.image} alt="" />}
       <ul className="bullets">{p.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
-      {p.body.map((para, i) => <p key={i}>{para}</p>)}
-      {p.link && <a href={p.link} target="_blank" rel="noreferrer" className="more">view source / demo ↗</a>}
+      <div className="prose">{p.body.map((para, i) => <p key={i}>{para}</p>)}</div>
+      {p.link && <a href={p.link} target="_blank" rel="noreferrer" className="more">View source / demo ↗</a>}
     </article>
   );
 }

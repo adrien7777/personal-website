@@ -1,37 +1,34 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import { site } from "@/content/site";
 import Header from "./components/Header";
 import "./globals.css";
 
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const sans = Space_Grotesk({ subsets: ["latin"], variable: "--font-sans" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: site.name,
+  title: { default: site.name, template: `%s · ${site.name}` },
   description: site.intro,
 };
 
-// Runs before the page paints so the saved theme never flashes.
-const themeScript = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body id="top">
-        <a className="skip" href="#main">skip to content</a>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body>
+        <a className="skip" href="#main">Skip to content</a>
         <div className="wrap">
           <Header />
           <main id="main">{children}</main>
           <footer className="footer">
-            {site.footerQuote && <p className="quote">{site.footerQuote}</p>}
-            <div className="footer-row">
-              <span>© {new Date().getFullYear()} {site.name} · built with next.js</span>
-              <a href="#top">back to top ↑</a>
-            </div>
+            <span>© {new Date().getFullYear()} {site.name}</span>
+            <span className="footer-links">
+              {site.links.map((l) => (
+                <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
+                  {l.label}
+                </a>
+              ))}
+            </span>
           </footer>
         </div>
       </body>

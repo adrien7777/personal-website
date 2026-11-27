@@ -1,6 +1,6 @@
+import Link from "next/link";
 import { site, projects } from "@/content/site";
-import Section from "./components/Section";
-import ProjectCard from "./components/ProjectCard";
+import BinarySkyline from "./components/BinarySkyline";
 
 export default function Home() {
   return (
@@ -10,34 +10,34 @@ export default function Home() {
         <h1 className="hero-title">{site.name}</h1>
         <p className="hero-tag">{site.tagline}</p>
         <p className="hero-intro">{site.intro}</p>
-        <a href="#about" className="scroll">scroll ↓</a>
+        <div className="links">
+          {site.links.map((l) => (
+            <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
+              {l.label} ↗
+            </a>
+          ))}
+        </div>
       </section>
 
-      <Section n={1} title="about" id="about">
-        <ul className="bullets">
-          {site.about.map((a) => <li key={a}>{a}</li>)}
-        </ul>
-      </Section>
+      <figure className="bleed skyline">
+        <BinarySkyline className="skyline-canvas" />
+        {site.artCaption && <figcaption>{site.artCaption}</figcaption>}
+      </figure>
 
-      <Section n={2} title="projects" id="projects">
-        <div className="cards">
-          {projects.map((p, i) => <ProjectCard key={p.slug} p={p} i={i} total={projects.length} />)}
-        </div>
-      </Section>
-
-      <Section n={3} title="experience" id="experience">
-        <ul className="timeline">
-          {site.experience.map((e) => (
-            <li key={e.role + e.org}>
-              <div className="tl-head">
-                <strong>{e.role}</strong> @ {e.org}
-                <span className="muted mono">{e.when}</span>
-              </div>
-              <p className="muted">{e.note}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      <section className="jump">
+        <Link href="/projects" className="jump-card">
+          <span className="mono muted">{projects.length} projects</span>
+          <strong>Projects →</strong>
+        </Link>
+        <Link href="/experience" className="jump-card">
+          <span className="mono muted">{site.experience.length} roles</span>
+          <strong>Experience →</strong>
+        </Link>
+        <Link href="/about" className="jump-card">
+          <span className="mono muted">who I am</span>
+          <strong>About →</strong>
+        </Link>
+      </section>
     </>
   );
 }

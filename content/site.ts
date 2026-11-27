@@ -6,52 +6,56 @@
 // ─────────────────────────────────────────────────────────────
 
 export const site = {
-  name: "your name",
-  tagline: "student · builder · tinkerer",
-  location: "Waterloo, Ontario",
-  // One or two sentences shown big at the top of the homepage.
+  name: "Your Name",
+  tagline: "Student, builder, tinkerer.",
+  location: "Waterloo, ON",
+  // One or two sentences shown under your name on the home page.
   intro:
-    "i build things for the web and for the real world. currently studying at the university of waterloo.",
+    "I build things for the web and for the real world. Currently studying at the University of Waterloo.",
+  // Small caption under the skyline art (set to "" to hide it).
+  artCaption: "Victoria Harbour, 香港 · rendered in 0s and 1s",
 
-  // Links in the header. Add, remove or reorder freely.
+  // Social links, shown on the home page and in the footer.
   links: [
-    { label: "email", href: "mailto:you@example.com" },
-    { label: "github", href: "https://github.com/your-username" },
-    { label: "linkedin", href: "https://www.linkedin.com/in/your-username" },
-    { label: "resume", href: "/resume.pdf" }, // put resume.pdf in /public
+    { label: "Email", href: "mailto:you@example.com" },
+    { label: "GitHub", href: "https://github.com/your-username" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/your-username" },
+    { label: "Resume", href: "/resume.pdf" }, // put resume.pdf in /public
   ],
 
-  // Short bullet points about you.
+  // The About tab. Each string is a paragraph.
   about: [
-    "studying something at the university of waterloo",
-    "interested in robotics, systems and design",
-    "currently learning next.js by building this site",
+    "Write a few sentences about yourself here: where you're from, what you study, and what you like to build.",
+    "Add as many paragraphs as you like.",
+  ],
+  // Quick facts shown as a list on the About tab.
+  facts: [
+    "Studying something at the University of Waterloo",
+    "Interested in robotics, systems and design",
+    "Currently learning Next.js by building this site",
   ],
 
-  // Jobs, clubs, awards — newest first.
+  // The Experience tab: jobs, clubs, awards. Newest first.
   experience: [
     {
-      role: "software intern",
-      org: "some company",
-      when: "summer 2026",
-      note: "worked on the thing that does the stuff.",
+      role: "Software Intern",
+      org: "Some Company",
+      when: "Summer 2026",
+      note: "Worked on the thing that does the stuff.",
     },
     {
-      role: "member",
-      org: "a design team",
+      role: "Member",
+      org: "A Design Team",
       when: "2025 – now",
-      note: "built firmware for a robot.",
+      note: "Built firmware for a robot.",
     },
   ],
-
-  // A quote or sign-off at the bottom (set to "" to hide it).
-  footerQuote: "“make it work, make it right, make it fast.” — kent beck",
 };
 
 // ─────────────────────────────────────────────────────────────
 //  PROJECTS
-//  Each project gets a card on the homepage AND its own page at
-//  /projects/<slug>. To add one, copy a block and change it.
+//  Each project gets a card on the Projects tab AND its own page
+//  at /projects/<slug>. To add one, copy a block and change it.
 //  Images go in /public/projects/ (e.g. "/projects/robot.jpg").
 //  Leave image as "" if you don't have one yet.
 // ─────────────────────────────────────────────────────────────
@@ -74,11 +78,11 @@ export const projects: Project[] = [
     title: "Project One",
     summary: "A short sentence about what this project is.",
     year: "2026",
-    tags: ["typescript", "next.js"],
+    tags: ["TypeScript", "Next.js"],
     highlights: [
-      "what problem it solves",
-      "the most impressive technical bit",
-      "a number: users, speed, accuracy…",
+      "What problem it solves",
+      "The most impressive technical bit",
+      "A number: users, speed, accuracy…",
     ],
     image: "",
     link: "https://github.com/your-username/project-one",
@@ -92,11 +96,11 @@ export const projects: Project[] = [
     title: "Project Two",
     summary: "Another project, maybe hardware this time.",
     year: "2025",
-    tags: ["c++", "embedded", "robotics"],
+    tags: ["C++", "Embedded", "Robotics"],
     highlights: [
-      "designed the control loop",
-      "ran on a $5 microcontroller",
-      "won something, maybe",
+      "Designed the control loop",
+      "Ran on a $5 microcontroller",
+      "Won something, maybe",
     ],
     image: "",
     body: ["Describe the project here."],
