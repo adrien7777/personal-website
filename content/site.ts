@@ -6,6 +6,8 @@
 
 export const site = {
   name: "Your Name",
+  // Your Chinese name, shown faintly and vertically behind the top of the home page.
+  chineseName: "龍浩一",
   tagline: "Student, builder, tinkerer.",
   location: "Waterloo, ON", // where you are now
 

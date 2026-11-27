@@ -139,3 +139,15 @@ a.more:hover { text-decoration: underline; }
 .homes-sep { color: var(--muted); margin-right: 10px; }
 .homes-now { flex-basis: 100%; font-size: 12px; }
 
+
+/* ───────────── faint background art: dragons + Chinese name ───────────── */
+.hero, .has-art { position: relative; }
+.hero > *:not(.hero-art), .has-art > *:not(.page-art) { position: relative; z-index: 1; }
+.hero-art, .page-art { position: absolute; top: 0; bottom: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.hero-dragon, .page-dragon { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zh-name {
+  position: absolute; top: 50%; right: max(16px, calc(50vw - var(--max) / 2 - 20px)); transform: translateY(-50%);
+  writing-mode: vertical-rl; letter-spacing: 0.15em; line-height: 1; white-space: nowrap;
+  font-family: var(--font-zh), "Noto Serif TC", "PMingLiU", serif; font-weight: 900;
+  font-size: clamp(72px, 13vw, 150px); color: rgba(255, 255, 255, 0.07);
+}
