@@ -43,7 +43,7 @@ img { max-width: 100%; display: block; }
 
 /* ───────────── header + tabs ───────────── */
 .header {
-  display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
   gap: 12px; padding: 44px 0 24px;
   position: relative; isolation: isolate;
 }
@@ -156,5 +156,6 @@ a.more:hover { text-decoration: underline; }
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -40%); z-index: 0;
   font-family: var(--font-zh), "Noto Serif TC", "PMingLiU", serif; font-weight: 900;
   font-size: 1.75em; letter-spacing: 0.24em; line-height: 1; white-space: nowrap;
+  padding-left: 0.24em; /* balances the spacing after the last character so it centres evenly */
   color: rgba(255, 255, 255, 0.09); pointer-events: none;
 }
