@@ -94,11 +94,17 @@ export default function BinaryDragon({
         }
       } else {
         S = Math.min(H, W * 0.5);
+        // Leave room on the right (of the visible window) for the head and the pearl.
+        const visibleW = Math.min(W, document.documentElement.clientWidth - rect.left);
+        const xStart = W * 0.03, xEnd = Math.max(xStart + W * 0.3, visibleW - S * HEAD * 5.8 - 8);
         for (let k = 0; k <= N; k++) {
           const t = k / N;
+          const q = Math.min(1, Math.max(0, (t - 0.82) / 0.14));
+          const settle = q * q * (3 - 2 * q);                        // neck levels out so the head faces forward
+          const ph = Math.PI * 2 * waves * t + 0.5 + 0.6 * Math.sin(Math.PI * 2 * 1.1 * t); // staggered loops
           const p = {
-            x: W * (0.03 + 0.8 * t),
-            y: H * (0.5 + 0.3 * Math.sin(Math.PI * 2 * waves * t + 0.5) * (0.55 + 0.45 * t)),
+            x: xStart + (xEnd - xStart) * t,
+            y: H * (0.5 + 0.3 * Math.sin(ph) * (0.55 + 0.45 * t) * (1 - settle)),
           };
           const taper = t < 0.3 ? 0.12 + 0.88 * (t / 0.3) : t > 0.9 ? 0.85 : 1;
           spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * taper, t, front: true });

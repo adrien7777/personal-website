@@ -144,12 +144,9 @@ a.more:hover { text-decoration: underline; }
 .page-art { position: absolute; top: 0; bottom: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .page-dragon { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* The dragon coiled around the tab bar: back layer, then tabs, then front layer. */
+/* The faint dragon behind the logo and tabs at the top of every page. */
 .header-art { position: absolute; top: 0; height: clamp(220px, 30vw, 340px); pointer-events: none; }
-.header-shadow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
-.header-dragon { position: absolute; inset: 0; width: 100%; height: 100%; }
-.header-dragon.dragon-back { z-index: 0; }
-.header-dragon.dragon-front { z-index: 3; }
+.header-dragon { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .logo, .tabs { position: relative; z-index: 2; }
 
 /* 龍浩一 behind "Your Name", like a shadow. */
