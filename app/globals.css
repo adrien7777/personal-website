@@ -2,7 +2,7 @@
    COLORS — change these to re-theme the whole site.
    ───────────────────────────────────────────── */
 :root {
-  --bg: #262626;   /* dark grey background for the whole site */
+  --bg: #000000;   /* background for the whole site */
   --fg: #ededed;
   --muted: #a8a8a8;
   --line: rgba(255, 255, 255, 0.09);
