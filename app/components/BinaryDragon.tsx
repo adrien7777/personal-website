@@ -214,55 +214,57 @@ export default function BinaryDragon({
         }
       };
 
-      // ── Traditional Chinese dragon head ──
-      // Mane: flame-like locks streaming back from behind the head.
+      // ── Traditional Chinese dragon head: angular and fierce ──
+      // Mane: jagged, flame-like spikes streaming back from behind the head.
       for (let k = 0; k < 5; k++) {
-        const sf = -0.4 + (k % 3) * 0.25, su = 1.1 - k * 0.3, len = 2.4 + (k % 3) * 0.5, curl = k % 2 ? 0.7 : -0.5;
-        curve((q) => [sf - q * len, su + Math.sin(q * Math.PI) * 0.45 * (k % 2 ? 1 : -1) + q * q * curl], 0.5, 16);
+        const sf = -0.5 + (k % 2) * 0.2, su = 1.05 - k * 0.38, len = 2.2 + (k % 3) * 0.45;
+        curve((q) => [sf - q * len, su + (q * 6 % 1 < 0.5 ? 0.18 : -0.18) * (1 - q) + q * q * (k % 2 ? 0.55 : -0.35)], 0.55, 18);
       }
-      // Branching antlers sweeping back.
-      curve((q) => [0.1 - q * 1.8, 1.4 + q * 2.2 - q * q * 0.3], 0.95, 18, 1);
-      curve((q) => [-0.6 + q * 0.45, 2.3 + q * 0.95], 0.9, 8);
-      curve((q) => [-1.3 + q * 0.15, 3.0 + q * 0.7], 0.9, 6);
-      curve((q) => [-0.3 - q * 1.8, 1.3 + q * 1.75], 0.8, 16, 1);
-      curve((q) => [-1.1 + q * 0.25, 2.05 + q * 0.8], 0.75, 6);
-      // Upper head: heavy brow, long snout, upturned nose.
-      poly([[-0.6, 0.9], [0.2, 1.45], [0.9, 1.55], [1.4, 1.15], [2.3, 1.0], [2.9, 1.35], [3.35, 1.2], [3.5, 0.7],
-        [3.2, 0.35], [2.9, 0.15], [1.0, 0.0], [0.6, -0.35], [0.1, -0.9], [-0.6, -0.8]], 0.3, 1);
-      // Lower jaw, open wide.
-      poly([[0.6, -0.35], [1.3, -0.55], [2.5, -0.95], [2.95, -1.2], [2.7, -1.5], [1.4, -1.45], [0.3, -1.15]], 0.28, 0.95);
-      // Teeth along both jaws.
-      for (let f = 1.2; f < 2.9; f += 0.4) { line(hp(f, 0.05), hp(f + 0.2, -0.3), 1); line(hp(f + 0.2, -0.3), hp(f + 0.4, 0.08), 1); }
-      for (let f = 1.4; f < 2.4; f += 0.4) {
-        const base = -0.55 - (f - 1.3) * 0.33;
-        line(hp(f, base), hp(f + 0.2, base + 0.32), 1); line(hp(f + 0.2, base + 0.32), hp(f + 0.4, base - 0.12), 1);
-      }
-      // Tongue curling out of the mouth.
-      curve((q) => [1.0 + q * 2.4, -0.6 - Math.sin(q * Math.PI) * 0.15 + q * q * q * 0.7], 0.8, 16);
-      // Brow ridge, eye and nostril.
-      line(hp(0.3, 1.05), hp(1.35, 1.3), 1, 1);
-      curve((q) => [0.85 + Math.cos(q * Math.PI * 2) * 0.3, 0.65 + Math.sin(q * Math.PI * 2) * 0.3], 1, 14);
-      put(hp(0.9, 0.65).x, hp(0.9, 0.65).y, 1);
-      curve((q) => [3.05 + Math.cos(q * 5) * 0.15, 0.95 + Math.sin(q * 5) * 0.15], 1, 8);
-      // Beard: flame-like wisps hanging from the chin.
+      // Antlers: long, swept back, with sharp tines.
+      curve((q) => [0.0 - q * 2.1, 1.3 + q * 2.0 - q * q * 0.2], 0.95, 18, 1);
+      curve((q) => [-0.75 + q * 0.35, 2.0 + q * 0.95], 0.9, 8);
+      curve((q) => [-1.45 + q * 0.0, 2.75 + q * 0.75], 0.9, 6);
+      curve((q) => [-0.35 - q * 1.9, 1.2 + q * 1.5], 0.75, 16, 1);
+      curve((q) => [-1.2 + q * 0.2, 1.95 + q * 0.7], 0.7, 6);
+      // Upper head: low scowling brow, long angular snout, flared nose.
+      poly([[-0.7, 0.8], [0.0, 1.25], [0.55, 1.35], [1.0, 0.95], [1.8, 0.85], [2.6, 0.9], [3.1, 1.15], [3.55, 0.95],
+        [3.5, 0.55], [3.2, 0.35], [2.9, 0.2], [1.0, 0.05], [0.55, -0.25], [0.0, -0.7], [-0.7, -0.6]], 0.3, 1);
+      // Lower jaw, open in a snarl.
+      poly([[0.55, -0.25], [1.4, -0.6], [2.6, -1.05], [3.0, -1.15], [2.8, -1.4], [1.6, -1.35], [0.4, -0.95]], 0.28, 0.95);
+      // Fangs: two long ones and a few short teeth.
+      line(hp(2.85, 0.2), hp(2.95, -0.6), 1, 1);                  // upper fang
+      line(hp(2.75, -1.05), hp(2.85, -0.35), 1, 1);               // lower fang
+      line(hp(1.9, 0.07), hp(1.97, -0.25), 1);
+      line(hp(1.6, -0.75), hp(1.66, -0.45), 1);
+      for (let f = 1.15; f < 2.6; f += 0.35) line(hp(f, 0.06), hp(f + 0.08, -0.1), 0.9);
+      // Glowing, slanted eye under a heavy brow.
+      poly([[0.5, 0.72], [0.85, 0.95], [1.3, 0.86], [0.95, 0.62]], 1, 1);
+      line(hp(0.3, 1.2), hp(1.4, 0.92), 1, 1);                     // scowling brow ridge
+      line(hp(0.35, 1.18), hp(-0.65, 1.85), 0.85);                 // brow spikes swept back
+      line(hp(0.2, 1.05), hp(-0.95, 1.45), 0.75);
+      // Flared nostril.
+      line(hp(3.05, 0.75), hp(3.3, 1.0), 1); line(hp(3.3, 1.0), hp(3.15, 1.1), 1);
+      // Sharp cheek spikes pointing backward.
       for (let k = 0; k < 3; k++) {
-        const sf = 0.3 + k * 0.45;
-        curve((q) => [sf - q * 1.6, -1.25 - q * 1.3 + Math.sin(q * 5 + k) * 0.25], 0.5, 12);
+        const b = [0.25 - k * 0.3, -0.85 + k * 0.3] as const;
+        line(hp(b[0], b[1]), hp(b[0] - 1.0, b[1] - 0.45), 0.85);
+        line(hp(b[0] - 1.0, b[1] - 0.45), hp(b[0] - 0.25, b[1] + 0.2), 0.7);
       }
-      // Long whiskers flowing back in S-curves.
-      curve((q) => [3.3 - q * 7, 0.6 + q * 2.4 + Math.sin(q * 6) * 0.6], 0.8, 40);
-      curve((q) => [2.9 - q * 6, -1.0 - q * 1.6 + Math.sin(q * 6 + 1) * 0.6], 0.75, 36);
+      // A pointed beard from the chin.
+      for (let k = 0; k < 2; k++) {
+        const sf = 1.6 + k * 0.6;
+        curve((q) => [sf - q * 1.5, -1.35 - q * 1.2 + Math.sin(q * 4 + k) * 0.15], 0.6 - k * 0.05, 12);
+      }
+      // Long, thin whiskers trailing back.
+      curve((q) => [3.4 - q * 7, 0.75 + q * 2.0 + Math.sin(q * 6) * 0.5], 0.6, 40);
+      curve((q) => [3.0 - q * 6, -1.1 - q * 1.4 + Math.sin(q * 6 + 1) * 0.5], 0.55, 36);
 
-      // ── The flaming pearl the dragon chases ──
-      const pf = 4.75, pu = -0.1, pr = 0.75;
-      curve((q) => [pf + Math.cos(q * Math.PI * 2) * pr, pu + Math.sin(q * Math.PI * 2) * pr], 1, 30);
-      curve((q) => [pf + Math.cos(q * 9) * pr * q * 0.75, pu + Math.sin(q * 9) * pr * q * 0.75], 0.85, 24); // swirl
-      for (let k = 0; k < 7; k++) {                                   // flames licking off it
-        const a = Math.PI * (0.15 + k * 0.17);
-        curve((q) => [
-          pf + Math.cos(a) * pr * (1 + q * 1.1) - q * q * 0.5,
-          pu + Math.sin(a) * pr * (1 + q * 1.1) + Math.sin(q * Math.PI) * 0.2,
-        ], 0.7 * (1 - k * 0.05), 8);
+      // ── The pearl the dragon chases: a small, plain orb with a few flames ──
+      const pf = 4.6, pu = 0.0, pr = 0.5;
+      curve((q) => [pf + Math.cos(q * Math.PI * 2) * pr, pu + Math.sin(q * Math.PI * 2) * pr], 0.8, 24);
+      for (let k = 0; k < 4; k++) {
+        const a = Math.PI * (0.25 + k * 0.17);
+        curve((q) => [pf + Math.cos(a) * pr * (1 + q * 0.9) - q * q * 0.4, pu + Math.sin(a) * pr * (1 + q * 0.9)], 0.5, 6);
       }
 
       // ── Legs: upper leg, elbow flames, four hooked claws (only on parts in front) ──
