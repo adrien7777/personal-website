@@ -10,12 +10,6 @@
   --accent: #ff4d6d;   /* neon pink-red, like a Hong Kong sign */
   --max: 880px;        /* page width */
 
-  /* Skyline art colours (app/components/BinarySkyline.tsx) */
-  --art-mountain: #1c1c1c;
-  --art-building: #4a4a4a;
-  --art-edge: #c8c8c8;
-  --art-window: #ffb547;
-
   color-scheme: dark;
 }
 
@@ -80,7 +74,7 @@ img { max-width: 100%; display: block; }
 .links a:hover { color: var(--accent); }
 
 .skyline { margin-top: 24px; margin-bottom: 0; position: relative; }
-.skyline-canvas { display: block; width: 100%; height: clamp(320px, 55vh, 600px); }
+.skyline-canvas { display: block; width: 100%; height: clamp(360px, 62vh, 680px); }
 .skyline figcaption {
   text-align: center; font-size: 11px; color: #555; letter-spacing: 0.04em; padding-top: 8px;
 }
