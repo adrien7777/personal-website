@@ -158,7 +158,7 @@ export default function BinaryDragon({
             const spike = s.r * 0.95 * phase;
             if (off - s.r < spike) v = off - s.r > spike - 3 ? 0.85 : 0.5;
           }
-          if (v) { val[r * cols + c] = s.front ? v : v * 0.85; layer[r * cols + c] = s.front ? 1 : 0; } // parts behind are dimmer
+          if (v) { val[r * cols + c] = s.front ? v : v * 0.45; layer[r * cols + c] = s.front ? 1 : 0; } // parts behind are dimmer
         }
       }
 
