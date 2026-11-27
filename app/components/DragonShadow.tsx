@@ -9,8 +9,8 @@
 //
 //  Props:
 //  • src     – the picture to use (dark drawing on a light background)
-//  • span    – a CSS selector (e.g. ".tabs"); the dragon is stretched
-//              to the full width of that element
+//  • span    – a CSS selector (e.g. ".tabs"); the dragon is centred on it
+//              vertically and stretched across the full width of the page
 //  • opacity – brightness of the brightest digits (0–1)
 //  • cell    – size of each digit; smaller = more detail. Leave it out to
 //              fit about 120 digits across the dragon at any screen size.
@@ -19,6 +19,10 @@
 import { useEffect, useRef } from "react";
 
 const LEVELS = 8;
+// The head is the left HEAD_PIC of the picture; on screen it gets HEAD_SCREEN of the width,
+// so the body and tail get stretched out much longer than the head.
+const HEAD_PIC = 0.36;
+const HEAD_SCREEN = 0.16;
 
 export default function DragonShadow({
   className, src = "/dragon.jpg", span, opacity = 0.35, cell,
@@ -82,9 +86,8 @@ export default function DragonShadow({
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas!.getBoundingClientRect();
       W = rect.width; H = rect.height;
-      // Size the digits: fixed if `cell` is given, otherwise ~120 across the dragon.
-      const tw = span ? document.querySelector(span)?.getBoundingClientRect().width || W : W;
-      const cw = cell ?? Math.max(3, Math.min(6, tw / 120));
+      // Size the digits: fixed if `cell` is given, otherwise ~170 across the page.
+      const cw = cell ?? Math.max(3, Math.min(6, W / 170));
       CELL.w = cw; CELL.h = cw * 1.55; CELL.font = Math.max(4, Math.round(cw * 1.4));
       canvas!.width = Math.round(W * dpr); canvas!.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -94,16 +97,23 @@ export default function DragonShadow({
       val = new Float32Array(cols * rows);
       bits = new Uint8Array(cols * rows).map(() => (Math.random() < 0.5 ? 0 : 1));
 
-      // Where the dragon goes: full width of the target, as tall as the space allows.
+      // Where the dragon goes: edge to edge across the whole top of the page, vertically
+      // centred on the `span` element (the tabs), as tall as the space allows.
       const t = span ? document.querySelector(span)?.getBoundingClientRect() : undefined;
-      const left = t ? t.left - rect.left : 0;
-      const dw = t ? t.width : W;
-      const dh = Math.min(H - 4, dw / (pw / ph));
+      const visibleW = Math.min(W, document.documentElement.clientWidth - rect.left);
+      const left = 8, dw = visibleW - 16;
+      const dh = Math.min(H - 4, dw * 0.32);
       const midY = t ? t.top - rect.top + t.height / 2 : H / 2;
       const top = Math.max(0, Math.min(H - dh, midY - dh * 0.42));
 
+      // Stretch the body much more than the head: the head (left part of the picture)
+      // takes HEAD_SCREEN of the width; the body and tail stretch over the rest.
+      const toPicX = (u: number) =>
+        u < HEAD_SCREEN ? (u / HEAD_SCREEN) * HEAD_PIC : HEAD_PIC + ((u - HEAD_SCREEN) / (1 - HEAD_SCREEN)) * (1 - HEAD_PIC);
       const at = (sx: number, sy: number) => {
-        const x = Math.floor(((sx - left) / dw) * pw), y = Math.floor(((sy - top) / dh) * ph);
+        const u = (sx - left) / dw;
+        if (u < 0 || u >= 1) return -1;
+        const x = Math.floor(toPicX(u) * pw), y = Math.floor(((sy - top) / dh) * ph);
         return x < 0 || y < 0 || x >= pw || y >= ph ? -1 : y * pw + x;
       };
       for (let r = 0; r < rows; r++) {
