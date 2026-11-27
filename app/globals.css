@@ -7,8 +7,8 @@
   --muted: #a8a8a8;
   --line: rgba(255, 255, 255, 0.09);
   --card: rgba(255, 255, 255, 0.04);
-  --accent: #4cc38a;   /* jade green: links, highlights, labels and "Waterloo, Ontario" */
-  --dragon: #4cc38a;   /* colour of the binary dragons */
+  --accent: #3f8f6c;   /* deep, muted jade: links, highlights, labels and "Waterloo, Ontario" */
+  --dragon: #ffffff;   /* colour of the binary dragons (white digits, shown faint = grey) */
   --max: 880px;        /* page width */
 
   color-scheme: dark;
