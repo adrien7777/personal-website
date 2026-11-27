@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <p className="eyebrow">{site.location}</p>
+        <p className="eyebrow location">{site.location}</p>
         <h1 className="hero-title name-wrap">
           {/* Your Chinese name, faint, sitting behind your name like a shadow. */}
           <span className="zh-shadow" aria-hidden="true">{site.chineseName}</span>
