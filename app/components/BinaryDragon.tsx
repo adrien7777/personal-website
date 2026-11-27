@@ -72,18 +72,23 @@ export default function BinaryDragon({
         S = th * 3.8;
         // The right edge actually visible in the window (the canvas can extend under the scrollbar).
         const visibleRight = document.documentElement.clientWidth - rect.left;
-        const headRoom = S * 0.36;                                   // snout + jaw length past the neck
+        const headRoom = S * 0.14 * 5.8;                             // head + the pearl in front of it
         const x0 = L - th * 2.6, x1 = Math.min(R - th * 0.2, visibleRight - headRoom - 8);
         const turns = Math.max(1.5, (x1 - x0) / (th * 3.4));
         for (let k = 0; k <= N; k++) {
           const t = k / N;
           const ramp = Math.min(1, t / 0.18);                       // tail starts level
-          const settle = t > 0.84 ? (t - 0.84) / 0.16 : 0;           // neck levels out so the head faces right
-          const ph = Math.PI * 2 * turns * t;
-          const wave = th * 0.85 * ramp * Math.sin(ph) * (1 - settle * settle);
-          const p = { x: x0 + (x1 - x0) * t, y: cy + wave + settle * settle * th * 1.3 }; // head comes out below the bar
+          // Neck drops below the bar, then levels out so the head faces right.
+          const q = Math.min(1, Math.max(0, (t - 0.78) / 0.16));
+          const settle = q * q * (3 - 2 * q);
+          // Staggered coils: loops come at uneven spacing and in uneven sizes.
+          const ph = Math.PI * 2 * turns * t + 0.8 * Math.sin(Math.PI * 2 * 1.3 * t + 0.4);
+          const amp = th * (0.62 + 0.35 * (0.5 + 0.5 * Math.sin(Math.PI * 2 * 0.85 * t + 2.1)));
+          const wave = amp * ramp * Math.sin(ph) * (1 - settle);
+          const p = { x: x0 + (x1 - x0) * t, y: cy + wave + settle * th * 1.35 };
           const taper = t < 0.25 ? 0.15 + 0.85 * (t / 0.25) : 1;
-          spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * taper, t, front: Math.cos(ph) > 0 || t > 0.84 });
+          const swell = 1 + 0.12 * Math.sin(Math.PI * 2 * 2.3 * t);   // body thickens and thins a little
+          spine.push({ p, n: { x: 0, y: 0 }, r: S * 0.07 * taper * swell, t, front: Math.cos(ph) > 0 || t > 0.78 });
         }
       } else {
         S = Math.min(H, W * 0.5);
@@ -146,10 +151,10 @@ export default function BinaryDragon({
             const scale = u - Math.floor(u) < 0.2 ? 0.8 : 0.32;
             const plate = (s.t * scaleCount * 0.6) % 1 < 0.22 ? 0.85 : 0.5;    // belly plates
             v = d > s.r * 0.8 ? 1 : off < -s.r * 0.3 ? plate : scale;           // outline / belly / scales
-          } else if (off > 0 && s.t > 0.12 && s.t < 0.93) {
-            const phase = (s.t * 38) % 1;                                  // dorsal spikes
-            const spike = s.r * 0.75 * (1 - Math.abs(phase - 0.5) * 2);
-            if (off - s.r < spike) v = 0.6;
+          } else if (off > 0 && s.t > 0.1 && s.t < 0.97) {
+            const phase = (s.t * 46) % 1;                                  // serrated dorsal fin, swept back
+            const spike = s.r * 0.95 * phase;
+            if (off - s.r < spike) v = off - s.r > spike - 3 ? 0.85 : 0.5;
           }
           if (v) { val[r * cols + c] = s.front ? v : v * 0.85; layer[r * cols + c] = s.front ? 1 : 0; } // parts behind are dimmer
         }
@@ -162,54 +167,124 @@ export default function BinaryDragon({
       const at = (fwd: number, upAmt: number): Pt => ({
         x: end.p.x + dir.x * fwd + up.x * upAmt, y: end.p.y + dir.y * fwd + up.y * upAmt,
       });
-      const hl = S * 0.2, hw = S * 0.085;
-      for (let a = -hl * 0.2; a <= hl; a += 2) {                // skull + snout, narrowing forward
-        const w = hw * (a < hl * 0.45 ? 1 : 1 - (a - hl * 0.45) / (hl * 0.9));
-        for (let b = -w; b <= w; b += 2) put(at(a, b).x, at(a, b).y, Math.abs(b) > w - 4 ? 1 : 0.65);
-      }
-      line(at(hl * 0.55, -hw * 0.2), at(hl * 1.05, -hw * 1.1), 0.9);  // open lower jaw
-      line(at(hl * 0.3, -hw * 0.8), at(hl * 0.55, -hw * 0.2), 0.9);
-      put(at(hl * 0.35, hw * 0.4).x, at(hl * 0.35, hw * 0.4).y, 1);   // eye
-      put(at(hl * 0.38, hw * 0.4).x, at(hl * 0.38, hw * 0.4).y, 1);
-      // Antler-like horns sweeping back, each with a small branch.
-      for (const sgn of [1, 0.6]) {
-        const base = at(hl * 0.15, hw * 0.9);
-        const tip = at(-hl * 0.75 * sgn, hw * (2.6 + sgn));
-        line(base, tip, 0.85, 1);
-        const mid = { x: (base.x + tip.x) / 2, y: (base.y + tip.y) / 2 };
-        line(mid, { x: mid.x + up.x * hw * 0.9 + dir.x * hw * 0.3, y: mid.y + up.y * hw * 0.9 + dir.y * hw * 0.3 }, 0.75);
-      }
-      // Long flowing whiskers from the snout.
-      for (const [sgn, len] of [[1, 1.9], [-1, 1.5]] as const) {
-        let prev = at(hl * 0.95, sgn * hw * 0.3);
-        for (let k = 1; k <= 40; k++) {
-          const q = k / 40;
-          const next = at(hl * 0.95 - q * hl * len, sgn * hw * (0.3 + q * 2.2) + Math.sin(q * 7) * hw * 0.8);
-          line(prev, next, 0.7 * (1 - q * 0.5));
+      // Head drawing helpers, in head units (U) measured forward / up from the neck.
+      const U = S * 0.14; // traditional dragons have big heads
+      const hp = (f: number, u: number) => at(f * U, u * U);
+      const curve = (fn: (q: number) => [number, number], v: number, steps = 24, thick = 0) => {
+        let prev = hp(...fn(0));
+        for (let k = 1; k <= steps; k++) {
+          const next = hp(...fn(k / steps));
+          line(prev, next, v, thick);
           prev = next;
         }
+      };
+      const segDist = (p: Pt, a: Pt, b: Pt) => {
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const q = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+        return Math.hypot(p.x - a.x - q * dx, p.y - a.y - q * dy);
+      };
+      // Fill a shape given as [forward, up] corners, with a brighter outline.
+      const poly = (shape: [number, number][], fill: number, edge: number) => {
+        const pts = shape.map(([f, u]) => hp(f, u));
+        const xs = pts.map((p) => fx(p.x)), ys = pts.map((p) => p.y);
+        for (let r = Math.floor(Math.min(...ys) / CELL.h); r <= Math.ceil(Math.max(...ys) / CELL.h); r++) {
+          for (let c = Math.floor(Math.min(...xs) / CELL.w); c <= Math.ceil(Math.max(...xs) / CELL.w); c++) {
+            const p = { x: flip ? W - (c + 0.5) * CELL.w : (c + 0.5) * CELL.w, y: (r + 0.5) * CELL.h };
+            let inside = false;
+            for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+              const a = pts[i], b = pts[j];
+              if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+            }
+            if (!inside) continue;
+            let dEdge = Infinity;
+            for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) dEdge = Math.min(dEdge, segDist(p, pts[i], pts[j]));
+            put(p.x, p.y, dEdge < CELL.w * 0.9 ? edge : fill);
+          }
+        }
+      };
+
+      // ── Traditional Chinese dragon head ──
+      // Mane: flame-like locks streaming back from behind the head.
+      for (let k = 0; k < 5; k++) {
+        const sf = -0.4 + (k % 3) * 0.25, su = 1.1 - k * 0.3, len = 2.4 + (k % 3) * 0.5, curl = k % 2 ? 0.7 : -0.5;
+        curve((q) => [sf - q * len, su + Math.sin(q * Math.PI) * 0.45 * (k % 2 ? 1 : -1) + q * q * curl], 0.5, 16);
       }
-      // A mane of flicks behind the head.
-      for (let k = 0; k < 6; k++) {
-        const b = at(-hl * 0.15 - k * hw * 0.25, hw * 0.5);
-        line(b, { x: b.x - dir.x * hw * 1.4 + up.x * hw * (1.2 - k * 0.15), y: b.y - dir.y * hw * 1.4 + up.y * hw * (1.2 - k * 0.15) }, 0.55);
+      // Branching antlers sweeping back.
+      curve((q) => [0.1 - q * 1.8, 1.4 + q * 2.2 - q * q * 0.3], 0.95, 18, 1);
+      curve((q) => [-0.6 + q * 0.45, 2.3 + q * 0.95], 0.9, 8);
+      curve((q) => [-1.3 + q * 0.15, 3.0 + q * 0.7], 0.9, 6);
+      curve((q) => [-0.3 - q * 1.8, 1.3 + q * 1.75], 0.8, 16, 1);
+      curve((q) => [-1.1 + q * 0.25, 2.05 + q * 0.8], 0.75, 6);
+      // Upper head: heavy brow, long snout, upturned nose.
+      poly([[-0.6, 0.9], [0.2, 1.45], [0.9, 1.55], [1.4, 1.15], [2.3, 1.0], [2.9, 1.35], [3.35, 1.2], [3.5, 0.7],
+        [3.2, 0.35], [2.9, 0.15], [1.0, 0.0], [0.6, -0.35], [0.1, -0.9], [-0.6, -0.8]], 0.3, 1);
+      // Lower jaw, open wide.
+      poly([[0.6, -0.35], [1.3, -0.55], [2.5, -0.95], [2.95, -1.2], [2.7, -1.5], [1.4, -1.45], [0.3, -1.15]], 0.28, 0.95);
+      // Teeth along both jaws.
+      for (let f = 1.2; f < 2.9; f += 0.4) { line(hp(f, 0.05), hp(f + 0.2, -0.3), 1); line(hp(f + 0.2, -0.3), hp(f + 0.4, 0.08), 1); }
+      for (let f = 1.4; f < 2.4; f += 0.4) {
+        const base = -0.55 - (f - 1.3) * 0.33;
+        line(hp(f, base), hp(f + 0.2, base + 0.32), 1); line(hp(f + 0.2, base + 0.32), hp(f + 0.4, base - 0.12), 1);
+      }
+      // Tongue curling out of the mouth.
+      curve((q) => [1.0 + q * 2.4, -0.6 - Math.sin(q * Math.PI) * 0.15 + q * q * q * 0.7], 0.8, 16);
+      // Brow ridge, eye and nostril.
+      line(hp(0.3, 1.05), hp(1.35, 1.3), 1, 1);
+      curve((q) => [0.85 + Math.cos(q * Math.PI * 2) * 0.3, 0.65 + Math.sin(q * Math.PI * 2) * 0.3], 1, 14);
+      put(hp(0.9, 0.65).x, hp(0.9, 0.65).y, 1);
+      curve((q) => [3.05 + Math.cos(q * 5) * 0.15, 0.95 + Math.sin(q * 5) * 0.15], 1, 8);
+      // Beard: flame-like wisps hanging from the chin.
+      for (let k = 0; k < 3; k++) {
+        const sf = 0.3 + k * 0.45;
+        curve((q) => [sf - q * 1.6, -1.25 - q * 1.3 + Math.sin(q * 5 + k) * 0.25], 0.5, 12);
+      }
+      // Long whiskers flowing back in S-curves.
+      curve((q) => [3.3 - q * 7, 0.6 + q * 2.4 + Math.sin(q * 6) * 0.6], 0.8, 40);
+      curve((q) => [2.9 - q * 6, -1.0 - q * 1.6 + Math.sin(q * 6 + 1) * 0.6], 0.75, 36);
+
+      // ── The flaming pearl the dragon chases ──
+      const pf = 4.75, pu = -0.1, pr = 0.75;
+      curve((q) => [pf + Math.cos(q * Math.PI * 2) * pr, pu + Math.sin(q * Math.PI * 2) * pr], 1, 30);
+      curve((q) => [pf + Math.cos(q * 9) * pr * q * 0.75, pu + Math.sin(q * 9) * pr * q * 0.75], 0.85, 24); // swirl
+      for (let k = 0; k < 7; k++) {                                   // flames licking off it
+        const a = Math.PI * (0.15 + k * 0.17);
+        curve((q) => [
+          pf + Math.cos(a) * pr * (1 + q * 1.1) - q * q * 0.5,
+          pu + Math.sin(a) * pr * (1 + q * 1.1) + Math.sin(q * Math.PI) * 0.2,
+        ], 0.7 * (1 - k * 0.05), 8);
       }
 
-      // ── Legs with three-toed claws (on the parts of the body in front) ──
-      for (const t of [0.38, 0.47, 0.72, 0.8]) {
+      // ── Legs: upper leg, elbow flames, four hooked claws (only on parts in front) ──
+      for (const t of [0.28, 0.4, 0.6, 0.7]) {
         const s = spine[Math.round(t * N)];
         if (!s.front) continue;
-        const hip = { x: s.p.x - s.n.x * s.r * 0.8, y: s.p.y - s.n.y * s.r * 0.8 };
-        const knee = { x: hip.x - s.n.x * S * 0.1 + S * 0.04, y: hip.y - s.n.y * S * 0.1 };
-        const foot = { x: knee.x + S * 0.05, y: knee.y + S * 0.02 };
-        line(hip, knee, 0.8, 1); line(knee, foot, 0.8, 1);
-        for (const a of [-0.6, 0, 0.6]) line(foot, { x: foot.x + Math.cos(a) * S * 0.035, y: foot.y + Math.sin(a + 0.4) * S * 0.035 }, 0.9);
+        const T = { x: -s.n.y, y: s.n.x };                           // along the body, toward the head
+        const off = (p: Pt, alongT: number, out: number): Pt => ({ x: p.x + T.x * alongT - s.n.x * out, y: p.y + T.y * alongT - s.n.y * out });
+        const hip = off(s.p, 0, s.r * 0.7);
+        const elbow = off(hip, -S * 0.02, S * 0.09);
+        const wrist = off(elbow, S * 0.07, S * 0.02);
+        line(hip, elbow, 0.85, 1); line(elbow, wrist, 0.85, 1);
+        for (const a of [-0.5, -0.15, 0.2, 0.55]) {
+          const c1 = off(wrist, Math.cos(a) * S * 0.03, Math.sin(a) * S * 0.03);
+          line(wrist, c1, 0.95); line(c1, off(c1, S * 0.008, S * 0.014), 0.95);
+        }
+        for (let j = 0; j < 3; j++) {                                  // flame tufts at the elbow
+          line(elbow, off(elbow, -S * (0.05 + j * 0.015), S * (0.01 * j - 0.015)), 0.6);
+        }
       }
 
-      // ── Flame-like tail tuft ──
-      const tail = spine[0].p;
-      for (const a of [-0.7, -0.25, 0.2, 0.65]) {
-        line(tail, { x: tail.x - Math.cos(a) * S * 0.09, y: tail.y + Math.sin(a) * S * 0.09 }, 0.6);
+      // ── Tail: a fan of flame-like wisps ──
+      const s0 = spine[0], T0 = { x: -s0.n.y, y: s0.n.x };
+      for (let k = 0; k < 5; k++) {
+        const spread = (k - 2) * 0.35, len = S * (0.1 + (k % 2) * 0.03);
+        let prev = s0.p;
+        for (let j = 1; j <= 10; j++) {
+          const q = j / 10;
+          const back = -len * q, side = len * q * spread + Math.sin(q * Math.PI) * S * 0.015 * (k - 2);
+          const next = { x: s0.p.x + T0.x * back + s0.n.x * side, y: s0.p.y + T0.y * back + s0.n.y * side };
+          line(prev, next, 0.65);
+          prev = next;
+        }
       }
     }
 
