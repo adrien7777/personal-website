@@ -7,8 +7,7 @@
   --muted: #a8a8a8;
   --line: rgba(255, 255, 255, 0.09);
   --card: rgba(255, 255, 255, 0.04);
-  --accent: #ff4d6d;   /* neon pink-red, like a Hong Kong sign */
-  --blue: #3d7bff;    /* the "Waterloo, Ontario" line on the home page */
+  --accent: #2dd4bf;   /* blue-green (teal): links, highlights, labels and "Waterloo, Ontario" */
   --max: 880px;        /* page width */
 
   color-scheme: dark;
@@ -65,7 +64,7 @@ img { max-width: 100%; display: block; }
 /* ───────────── home ───────────── */
 .hero { padding: 72px 0 8px; }
 .eyebrow { color: var(--accent); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 12px; }
-.eyebrow.location { color: var(--blue); font-weight: 700; }
+.eyebrow.location { font-weight: 700; }
 .hero-title {
   font-size: clamp(44px, 9vw, 88px); line-height: 1; margin: 0;
   letter-spacing: -0.03em; font-weight: 800;
