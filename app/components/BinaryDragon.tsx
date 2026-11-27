@@ -19,6 +19,8 @@
 import { useEffect, useRef } from "react";
 
 const LEVELS = 8;
+// Size of the head (and the pearl in front of it) relative to the body.
+const HEAD = 0.11;
 
 type Pt = { x: number; y: number };
 type Seg = { p: Pt; n: Pt; r: number; t: number; front: boolean };
@@ -72,7 +74,7 @@ export default function BinaryDragon({
         S = th * 3.8;
         // The right edge actually visible in the window (the canvas can extend under the scrollbar).
         const visibleRight = document.documentElement.clientWidth - rect.left;
-        const headRoom = S * 0.14 * 5.8;                             // head + the pearl in front of it
+        const headRoom = S * HEAD * 5.8;                             // head + the pearl in front of it
         const x0 = L - th * 2.6, x1 = Math.min(R - th * 0.2, visibleRight - headRoom - 8);
         const turns = Math.max(1.5, (x1 - x0) / (th * 3.4));
         for (let k = 0; k <= N; k++) {
@@ -168,7 +170,7 @@ export default function BinaryDragon({
         x: end.p.x + dir.x * fwd + up.x * upAmt, y: end.p.y + dir.y * fwd + up.y * upAmt,
       });
       // Head drawing helpers, in head units (U) measured forward / up from the neck.
-      const U = S * 0.14; // traditional dragons have big heads
+      const U = S * HEAD;
       const hp = (f: number, u: number) => at(f * U, u * U);
       const curve = (fn: (q: number) => [number, number], v: number, steps = 24, thick = 0) => {
         let prev = hp(...fn(0));
