@@ -1,11 +1,15 @@
 import { site } from "@/content/site";
 import BinarySkyline from "./components/BinarySkyline";
 
+// Optional line above your name (e.g. "Waterloo, Ontario").
+const location = (site as { location?: string }).location;
+
 export default function Home() {
   return (
     <>
       <section className="hero">
-        <p className="eyebrow location">{site.location}</p>
+        {/* Shown only if you set `location` in content/site.ts, e.g. location: "Waterloo, Ontario", */}
+        {location && <p className="eyebrow location">{location}</p>}
         <h1 className="hero-title name-wrap">
           {/* Your Chinese name, faint, sitting behind your name like a shadow. */}
           <span className="zh-shadow" aria-hidden="true">{site.chineseName}</span>

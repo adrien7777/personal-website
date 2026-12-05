@@ -5,35 +5,34 @@
 // ─────────────────────────────────────────────────────────────
 
 export const site = {
-  name: "Your Name",
+  name: "Adrien Lung",
   // Your Chinese name, shown faintly behind your name on the home page, like a shadow.
   chineseName: "龍浩一",
-  tagline: "Student, builder, tinkerer.",
-  location: "Waterloo, Ontario", // shown above your name on the home page
+  tagline: "systems design student @UWaterloo.",
+
   // One or two sentences shown under your name on the home page.
   intro:
-    "I build things for the web and for the real world. Currently studying at the University of Waterloo.",
+    "Interested in all things tech and learning.",
   // Small caption under the skyline art (set to "" to hide it).
-  artCaption: "Victoria Harbour, 香港 · rendered in 0s and 1s",
+  artCaption: "Victoria Harbour, 香港 ",
 
   // Social links, shown on the home page and in the footer.
   links: [
-    { label: "Email", href: "mailto:you@example.com" },
-    { label: "GitHub", href: "https://github.com/your-username" },
+    { label: "Email", href: "mailto:alung@uwaterloo.ca" },
+    { label: "GitHub", href: "https://github.com/adrien7777" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/your-username" },
     { label: "Resume", href: "/resume.pdf" }, // put resume.pdf in /public
   ],
 
   // The About tab. Each string is a paragraph.
   about: [
-    "Write a few sentences about yourself here: where you're from, what you study, and what you like to build.",
-    "Add as many paragraphs as you like.",
+    "Hi, I'm Adrien. I'm currently a first-year systems design engineering student @University of Waterloo.",
   ],
   // Quick facts shown as a list on the About tab.
   facts: [
     "Studying something at the University of Waterloo",
     "Interested in robotics, systems and design",
-    "Currently learning Next.js by building this site",
+    "Currently learning Python, Linux, and Systems Modelling",
   ],
 };
 
